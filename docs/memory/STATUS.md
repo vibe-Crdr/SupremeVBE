@@ -24,7 +24,7 @@ Excel 上でのロードは、まだ誰も確認していない。
 - `dotnet build SupremeVBE.sln -c Release`。2026-12-03 に Linux（.NET SDK 8.0.428）で警告 0 件。同じ日の Actions（run 47025172165、commit `9f8077f`）でも成功
 - `dotnet test`。この Linux では `net48` のテストホストが完走しなかった。上記の Actions では 3 件成功、失敗 0
 - `powershell.exe -File scripts\Register-SupremeVBE.ps1 -WhatIf`。run 47025172165 で成功。COM クラス 2、アドイン入口 1。`SupremeVBE.Connect` は Addins と Addins64、`ToolWindowHost` は Control キーだけ。途中で配列が結合された失敗は GOTCHAS に残してある
-- `scripts\Build-WithFrameworkCsc.cmd`。ソースは C# 5 に落とした。この Linux には `csc.exe` が無いので、実行は GitHub Actions の `framework-csc` ジョブに任せる。結果はまだ出ていない
+- `scripts\Build-WithFrameworkCsc.cmd`。ソースは C# 5。2026-12-03 の Actions（run 47029302568、commit `2e6c04e`）で付属 `csc.exe` のビルド、検証、成果物 `SupremeVBE-net48-csc` のアップロードが成功した。同じ run の SDK ビルドもテスト 3 件成功。登録 dry run は COM クラス 2、アドイン入口 1
 
 ## 次の一手
 
