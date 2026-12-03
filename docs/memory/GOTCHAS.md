@@ -12,7 +12,8 @@
 - `CreateToolWindow` の第 4 引数（`ToolWindowPosition`）はドック位置の ID であり、CLSID ではない。COM 登録には書かない
 - `Marshal.ReleaseComObject` を終了順序なしに呼ばない。RCW を壊してシャットダウン時に落ちることがある
 - 登録スクリプトは Windows PowerShell 5.1（`powershell.exe`）。`pwsh` では止めるようにしてある
-- Windows PowerShell 5.1 で `List[object]` を `@()` に包むと、`PSToObjectArrayBinder` が `Argument types do not match` を投げる。2026-12-03 の Actions（run 47024174726 と 47024526058）で再現した。COM クラス一覧は `ArrayList` にして `,$items.ToArray()` で返す
+- Windows PowerShell 5.1 で `List[object]` を `@()` に包むと、`PSToObjectArrayBinder` が `Argument types do not match` を投げる。2026-12-03 の Actions（run 47024174726 と 47024526058）で再現した
+- その次の run 47024813156 は終了コード 0 だったが、配列を `return ,$array` したあと呼び出し側の `@()` が包み直した。`ProgId` と CLSID が空白で連結され、`SupremeVBE.Connect` と `ToolWindowHost` が 1 件の登録になった。件数表示も 1 だった。COM クラスは 1 件ずつ `Write-Output` し、受け側は `ArrayList` に積む。空白を含む ProgId はスクリプトが失敗させる
 - パラメータ名を型アクセラレータと同じにしない（`param([Guid]$Guid)` など）。別の呼び出しで同じ例外になる
 - `Type.GetCustomAttributes(Type, bool)` はオーバーロード解決に失敗することがある。`GetCustomAttributes($false)` で取って `-is` で選ぶ
 - 64 ビット Windows では CLSID を Registry64 と Registry32 の両方に書く。パスに `Wow6432Node` を自分で足しつつ `RegistryView.Registry32` を使うと、二重になって正しいキーを外す

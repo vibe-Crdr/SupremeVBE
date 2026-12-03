@@ -182,9 +182,8 @@ function Remove-RegKey {
 
 function Get-ComComponents {
     param($Assembly)
-    # List[object] を @() で包むと Windows PowerShell 5.1 の
-    # PSToObjectArrayBinder が ArgumentException を投げる。
-    $items = New-Object System.Collections.ArrayList
+    # 配列を return しない。Windows PowerShell 5.1 は配列を 1 個の
+    # オブジェクトに包み、プロパティ参照で全要素の値を空白連結する。
     foreach ($type in (Get-LoadableTypes $Assembly)) {
         if (-not $type.IsClass -or $type.IsAbstract) {
             continue
@@ -207,7 +206,7 @@ function Get-ComComponents {
             }
         }
 
-        [void]$items.Add([pscustomobject]@{
+        Write-Output ([pscustomobject]@{
             ProgId = [string]$prog.Value
             Clsid = (Format-Clsid $type.GUID)
             ClassName = [string]$type.FullName
@@ -215,9 +214,13 @@ function Get-ComComponents {
             IsControl = [bool](Test-IsUserControl $type)
         })
     }
+}
 
-    # 先頭のカンマは、要素が 0 個や 1 個のとき配列がほどけるのを防ぐ。
-    return ,$items.ToArray()
+function Assert-ScalarText {
+    param($Value, [string]$Label)
+    if ($Value -is [System.Array] -or ([string]$Value).Contains(' ')) {
+        throw "$Label が複数の値に結合されています: $Value"
+    }
 }
 
 function Register-Clsid {
@@ -282,8 +285,20 @@ $assembly = [System.Reflection.Assembly]::LoadFrom($resolvedDll)
 $idsType = $assembly.GetType('SupremeVBE.AddInIds', $true)
 $friendlyName = [string]$idsType.GetField('FriendlyName').GetValue($null)
 $description = [string]$idsType.GetField('Description').GetValue($null)
-$components = @(Get-ComComponents $assembly)
-$addInCount = @($components | Where-Object { $_.IsAddIn }).Count
+$components = New-Object System.Collections.ArrayList
+$addInCount = 0
+foreach ($component in (Get-ComComponents $assembly)) {
+    Assert-ScalarText -Value $component.ProgId -Label 'ProgId'
+    Assert-ScalarText -Value $component.Clsid -Label 'CLSID'
+    Assert-ScalarText -Value $component.ClassName -Label 'クラス名'
+    if ($component.IsAddIn -is [System.Array]) {
+        throw "アドイン判定が複数のクラスに結合されています。"
+    }
+    [void]$components.Add($component)
+    if ($component.IsAddIn) {
+        $addInCount++
+    }
+}
 if ($addInCount -eq 0) {
     throw "IDTExtensibility2 を実装した COM 公開クラスが DLL にありません。"
 }

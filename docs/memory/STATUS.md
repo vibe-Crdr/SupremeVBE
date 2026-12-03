@@ -22,7 +22,7 @@ Excel 上でのロードは、まだ誰も確認していない。
 
 - `dotnet build SupremeVBE.sln -c Release`。2026-12-03 に Linux（.NET SDK 8.0.428）で警告 0 件の Release ビルドが通った
 - `dotnet test`。テストは `net48` 向けにコンパイル済み。この Linux ではテストホストが完走しなかったので、実行は GitHub Actions の `windows-latest` に任せる
-- `powershell.exe -File scripts\Register-SupremeVBE.ps1 -WhatIf`。2026-12-03 の Actions（run 47024174726、47024526058）では build と test は成功し、dry run が `List[object]` の `@()` 変換で失敗した。戻り値を直したあとの結果はまだ出ていない
+- `powershell.exe -File scripts\Register-SupremeVBE.ps1 -WhatIf`。run 47024813156 は成功に見えたが、二つの COM クラスが一つのキーに結合されていた。出力を 1 件ずつ返す修正の結果はまだ出ていない。詳細は GOTCHAS
 
 ## 次の一手
 
