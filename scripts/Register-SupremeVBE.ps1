@@ -182,8 +182,10 @@ function Remove-RegKey {
 
 function Get-ComComponents {
     param($Assembly)
-    $list = New-Object System.Collections.Generic.List[object]
-    foreach ($type in @(Get-LoadableTypes $Assembly)) {
+    # List[object] を @() で包むと Windows PowerShell 5.1 の
+    # PSToObjectArrayBinder が ArgumentException を投げる。
+    $items = New-Object System.Collections.ArrayList
+    foreach ($type in (Get-LoadableTypes $Assembly)) {
         if (-not $type.IsClass -or $type.IsAbstract) {
             continue
         }
@@ -205,16 +207,17 @@ function Get-ComComponents {
             }
         }
 
-        $list.Add([pscustomobject]@{
+        [void]$items.Add([pscustomobject]@{
             ProgId = [string]$prog.Value
             Clsid = (Format-Clsid $type.GUID)
             ClassName = [string]$type.FullName
             IsAddIn = $isAddIn
             IsControl = [bool](Test-IsUserControl $type)
-        }) | Out-Null
+        })
     }
 
-    return @($list)
+    # 先頭のカンマは、要素が 0 個や 1 個のとき配列がほどけるのを防ぐ。
+    return ,$items.ToArray()
 }
 
 function Register-Clsid {
