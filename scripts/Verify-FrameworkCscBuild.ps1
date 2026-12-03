@@ -60,8 +60,10 @@ if ($description.IndexOf($hiraganaNo) -lt 0) {
 
 Write-Host ("csc OK {0} {1} {2}" -f $actualVersion, $connect.FullName, $toolWindow.FullName)
 
-$log = & (Join-Path $PSScriptRoot 'Register-SupremeVBE.ps1') -DllPath $resolved -WhatIf 6>&1 | Out-String
-if ($null -ne $LASTEXITCODE -and $LASTEXITCODE -ne 0) {
+$records = & (Join-Path $PSScriptRoot 'Register-SupremeVBE.ps1') -DllPath $resolved -WhatIf 6>&1
+$log = ($records | ForEach-Object { "$_" }) -join "`n"
+$exitCode = Get-Variable -Name LASTEXITCODE -ErrorAction SilentlyContinue
+if ($null -ne $exitCode -and $exitCode.Value -ne 0) {
     throw $log
 }
 if ($log -notlike '*Addins\SupremeVBE.Connect [LoadBehavior] = 3*') {
