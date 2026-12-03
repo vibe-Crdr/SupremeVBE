@@ -20,9 +20,9 @@ Excel 上でのロードは、まだ誰も確認していない。
 
 ## 自動で見られること
 
-- `dotnet build SupremeVBE.sln -c Release`。2026-12-03 に Linux（.NET SDK 8.0.428）で警告 0 件の Release ビルドが通った
-- `dotnet test`。テストは `net48` 向けにコンパイル済み。この Linux ではテストホストが完走しなかったので、実行は GitHub Actions の `windows-latest` に任せる
-- `powershell.exe -File scripts\Register-SupremeVBE.ps1 -WhatIf`。run 47024813156 は成功に見えたが、二つの COM クラスが一つのキーに結合されていた。出力を 1 件ずつ返す修正の結果はまだ出ていない。詳細は GOTCHAS
+- `dotnet build SupremeVBE.sln -c Release`。2026-12-03 に Linux（.NET SDK 8.0.428）で警告 0 件。同じ日の Actions（run 47025172165、commit `9f8077f`）でも成功
+- `dotnet test`。この Linux では `net48` のテストホストが完走しなかった。上記の Actions では 3 件成功、失敗 0
+- `powershell.exe -File scripts\Register-SupremeVBE.ps1 -WhatIf`。同じ run で成功。COM クラス 2、アドイン入口 1。`SupremeVBE.Connect` は Addins と Addins64、`ToolWindowHost` は Control キーだけ。途中で配列が結合された失敗は GOTCHAS に残してある
 
 ## 次の一手
 
