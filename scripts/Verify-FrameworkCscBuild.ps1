@@ -66,19 +66,22 @@ $exitCode = Get-Variable -Name LASTEXITCODE -ErrorAction SilentlyContinue
 if ($null -ne $exitCode -and $exitCode.Value -ne 0) {
     throw $log
 }
-if ($log -notlike '*Addins\SupremeVBE.Connect [LoadBehavior] = 3*') {
+
+# -like treats [] as a character class, and the host stream wraps long lines.
+$flat = $log -replace '\s+', ' '
+if ($flat -notlike '*Addins\SupremeVBE.Connect*LoadBehavior* = 3*') {
     throw "Addins registration was missing.`n$log"
 }
-if ($log -notlike '*Addins64\SupremeVBE.Connect [LoadBehavior] = 3*') {
+if ($flat -notlike '*Addins64\SupremeVBE.Connect*LoadBehavior* = 3*') {
     throw "Addins64 registration was missing.`n$log"
 }
-if ($log -notlike '*SupremeVBE.ToolWindowHost\CLSID*') {
+if ($flat -notlike '*SupremeVBE.ToolWindowHost*CLSID*') {
     throw "Tool window ProgId was missing.`n$log"
 }
-if ($log -like '*Addins\SupremeVBE.ToolWindowHost*' -or $log -like '*Addins64\SupremeVBE.ToolWindowHost*') {
+if ($flat -like '*Addins\SupremeVBE.ToolWindowHost*' -or $flat -like '*Addins64\SupremeVBE.ToolWindowHost*') {
     throw "Tool window was registered as an add-in.`n$log"
 }
-if ($log -like '*SupremeVBE.Connect SupremeVBE.ToolWindowHost*') {
+if ($flat -like '*SupremeVBE.Connect SupremeVBE.ToolWindowHost*') {
     throw "COM identities were concatenated.`n$log"
 }
 
