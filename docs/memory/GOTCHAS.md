@@ -12,6 +12,8 @@
 - `CreateToolWindow` の第 4 引数（`ToolWindowPosition`）はドック位置の ID であり、CLSID ではない。COM 登録には書かない
 - `Marshal.ReleaseComObject` を終了順序なしに呼ばない。RCW を壊してシャットダウン時に落ちることがある
 - 登録スクリプトは Windows PowerShell 5.1（`powershell.exe`）。`pwsh` では止めるようにしてある
+- PowerShell 5.1 では `param([Guid]$Guid)` のようにパラメータ名が型アクセラレータと同じだと、呼び出しが `Argument types do not match` になる。CLSID の整形は `$ClassId` にしている
+- `Type.GetCustomAttributes(Type, bool)` も同じエラーになることがある。`GetCustomAttributes($false)` で取って `-is` で選ぶ
 - 64 ビット Windows では CLSID を Registry64 と Registry32 の両方に書く。パスに `Wow6432Node` を自分で足しつつ `RegistryView.Registry32` を使うと、二重になって正しいキーを外す
 - `InprocServer32` の既定値は `mscoree.dll`。フルパスにするとビット数を間違える
 - ProgID と `VBE\6.0\Addins` はリダイレクトされない。CLSID はされる

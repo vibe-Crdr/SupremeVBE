@@ -22,7 +22,7 @@ Excel 上でのロードは、まだ誰も確認していない。
 
 - `dotnet build SupremeVBE.sln -c Release`。2026-12-03 に Linux（.NET SDK 8.0.428）で警告 0 件の Release ビルドが通った
 - `dotnet test`。テストは `net48` 向けにコンパイル済み。この Linux ではテストホストが完走しなかったので、実行は GitHub Actions の `windows-latest` に任せる
-- `powershell.exe -File scripts\Register-SupremeVBE.ps1 -WhatIf`。これも Windows の CI で実行する
+- `powershell.exe -File scripts\Register-SupremeVBE.ps1 -WhatIf`。2026-12-03 の最初の Actions（run 47024174726）では build と test は成功し、この dry run だけが `Argument types do not match` で失敗した。原因と修正は GOTCHAS に書いた。再実行の結果はまだ出ていない
 
 ## 次の一手
 

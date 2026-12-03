@@ -22,6 +22,13 @@ param(
 
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
+trap {
+    Write-Host $_.Exception.ToString()
+    if ($_.ScriptStackTrace) {
+        Write-Host $_.ScriptStackTrace
+    }
+    exit 1
+}
 
 $RuntimeVersion = 'v4.0.30319'
 $Mscoree = 'mscoree.dll'
@@ -65,16 +72,17 @@ function Get-LoadableTypes {
 }
 
 function Format-Clsid {
-    param([Guid]$Guid)
-    if ($Guid -eq [Guid]::Empty) {
+    param($ClassId)
+    $parsed = [Guid]$ClassId
+    if ($parsed -eq [Guid]::Empty) {
         throw "COM 公開クラスに Guid 属性がありません。"
     }
-    return '{' + $Guid.ToString('D').ToUpperInvariant() + '}'
+    return '{' + $parsed.ToString('D').ToUpperInvariant() + '}'
 }
 
 function Test-IsUserControl {
-    param([Type]$Type)
-    $cursor = $Type
+    param($TargetType)
+    $cursor = $TargetType
     while ($null -ne $cursor) {
         if ($cursor.FullName -eq 'System.Windows.Forms.UserControl') {
             return $true
@@ -82,6 +90,18 @@ function Test-IsUserControl {
         $cursor = $cursor.BaseType
     }
     return $false
+}
+
+function Get-Attribute {
+    param($TargetType, [Type]$AttributeType)
+    # GetCustomAttributes(Type, bool) はオーバーロード解決で
+    # "Argument types do not match" になることがある。引数なし側だけ使う。
+    foreach ($item in @($TargetType.GetCustomAttributes($false))) {
+        if ($item -is $AttributeType) {
+            return $item
+        }
+    }
+    return $null
 }
 
 function Open-UserHive {
@@ -168,13 +188,13 @@ function Get-ComComponents {
             continue
         }
 
-        $progAttrs = @($type.GetCustomAttributes([System.Runtime.InteropServices.ProgIdAttribute], $false))
-        if ($progAttrs.Count -eq 0) {
+        $prog = Get-Attribute -TargetType $type -AttributeType ([System.Runtime.InteropServices.ProgIdAttribute])
+        if ($null -eq $prog) {
             continue
         }
 
-        $visibleAttrs = @($type.GetCustomAttributes([System.Runtime.InteropServices.ComVisibleAttribute], $false))
-        if ($visibleAttrs.Count -gt 0 -and -not $visibleAttrs[0].Value) {
+        $visible = Get-Attribute -TargetType $type -AttributeType ([System.Runtime.InteropServices.ComVisibleAttribute])
+        if ($null -ne $visible -and -not $visible.Value) {
             continue
         }
 
@@ -186,7 +206,7 @@ function Get-ComComponents {
         }
 
         $list.Add([pscustomobject]@{
-            ProgId = [string]$progAttrs[0].Value
+            ProgId = [string]$prog.Value
             Clsid = (Format-Clsid $type.GUID)
             ClassName = [string]$type.FullName
             IsAddIn = $isAddIn
