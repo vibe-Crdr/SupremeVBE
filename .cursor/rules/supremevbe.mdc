@@ -1,0 +1,15 @@
+---
+description: SupremeVBE の作業規約。記憶、モデル、日本語、サブエージェント。
+alwaysApply: true
+---
+
+# SupremeVBE
+
+- 作業の前に `docs/memory/` の STATUS、DECISIONS、GOTCHAS、GLOSSARY を読む。
+- 終える前に STATUS を更新する。方針の変更は DECISIONS、落とし穴は GOTCHAS に日付付きで残す。
+- 利用者向けの文書（README と docs/）は日本語で書く。
+- モデルは Grok 4.7、推論 xhigh、Fast オフ。サブエージェントの `model` は `"grok-4.7[reasoning_effort=xhigh,fast=false]"`。Task ツールのスラッグは `grok-4.7-xhigh`（`-fast` は付けない）。
+- 設計は `architect`、VBE / COM は `vbe-com`、Excel なしのテストと CI は `test-writer`、日本語の文書は `docs-ja` に渡す。
+- Excel はこの環境に無い。Office 上でしか確認できないことは README の手動確認に書き、推測で動いたことにしない。
+
+詳細は `AGENTS.md`。
