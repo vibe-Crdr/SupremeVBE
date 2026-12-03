@@ -36,6 +36,6 @@ Grok 4.7、推論は xhigh、Fast はオフ。
 
 ## 確認の境界
 
-この環境には Excel が無い。`dotnet build` と、CI が実行する `dotnet test`、登録スクリプトの `-WhatIf` までが自動で確認できる範囲である。VBE へのロード、メニュー、ドッキングは README の手動確認に書き、動いたことにしない。
+この環境には Excel が無い。`dotnet build` と、CI が実行する `dotnet test`、Framework 付属 `csc.exe` のビルド、登録スクリプトの `-WhatIf` までが自動で確認できる範囲である。VBE へのロード、メニュー、ドッキングは README の手動確認に書き、動いたことにしない。アドイン本体のソースは C# 5 のままにする。
 
 設計の全体は `docs/ARCHITECTURE.md` を読む。

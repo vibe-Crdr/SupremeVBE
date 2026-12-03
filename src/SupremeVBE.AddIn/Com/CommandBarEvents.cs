@@ -1,4 +1,3 @@
-#nullable disable
 using System;
 using System.Runtime.InteropServices;
 
@@ -51,7 +50,7 @@ namespace SupremeVBE.Com
         {
             if (onClick == null)
             {
-                throw new ArgumentNullException(nameof(onClick));
+                throw new ArgumentNullException("onClick");
             }
 
             _onClick = onClick;

@@ -14,10 +14,10 @@ namespace SupremeVBE
     [ComDefaultInterface(typeof(IDTExtensibility2))]
     public sealed class Connect : IDTExtensibility2
     {
-        private object? _application;
-        private object? _addIn;
-        private VbeMenu? _menu;
-        private ToolWindowController? _windows;
+        private object _application;
+        private object _addIn;
+        private VbeMenu _menu;
+        private ToolWindowController _windows;
         private bool _deferUi;
         private bool _uiReady;
         private bool _tornDown;
@@ -136,7 +136,10 @@ namespace SupremeVBE
             AddInLog.Info("後始末を開始します。" + reason);
             try
             {
-                _menu?.Remove();
+                if (_menu != null)
+                {
+                    _menu.Remove();
+                }
             }
             catch (Exception ex)
             {
@@ -145,7 +148,10 @@ namespace SupremeVBE
 
             try
             {
-                _windows?.Close();
+                if (_windows != null)
+                {
+                    _windows.Close();
+                }
             }
             catch (Exception ex)
             {
@@ -198,7 +204,7 @@ namespace SupremeVBE
         private static ArgumentOutOfRangeException UnknownConnectMode(ext_ConnectMode mode)
         {
             return new ArgumentOutOfRangeException(
-                nameof(mode),
+                "mode",
                 mode,
                 "未対応の ext_ConnectMode です。" + ((int)mode).ToString(CultureInfo.InvariantCulture));
         }
@@ -206,7 +212,7 @@ namespace SupremeVBE
         private static ArgumentOutOfRangeException UnknownDisconnectMode(ext_DisconnectMode mode)
         {
             return new ArgumentOutOfRangeException(
-                nameof(mode),
+                "mode",
                 mode,
                 "未対応の ext_DisconnectMode です。" + ((int)mode).ToString(CultureInfo.InvariantCulture));
         }

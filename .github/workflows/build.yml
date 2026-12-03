@@ -29,3 +29,27 @@ jobs:
       - name: Registration dry run
         shell: pwsh
         run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Register-SupremeVBE.ps1 -Configuration Release -WhatIf
+
+  framework-csc:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build with Framework csc
+        shell: cmd
+        run: scripts\Build-WithFrameworkCsc.cmd
+
+      - name: Verify csc output
+        shell: pwsh
+        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Verify-FrameworkCscBuild.ps1
+
+      - name: Upload SupremeVBE.dll
+        uses: actions/upload-artifact@v4
+        with:
+          name: SupremeVBE-net48-csc
+          path: |
+            bin/csc/SupremeVBE.dll
+            bin/csc/SupremeVBE.pdb
+          if-no-files-found: error
+          retention-days: 90

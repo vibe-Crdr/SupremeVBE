@@ -16,10 +16,12 @@ Excel の VBA エディター（VBE）を、モダンなコードエディター
 ## 必要なもの
 
 - Windows 10 または 11（.NET Framework 4.8 が入っています）
-- ビルド用の .NET SDK 8 以降
-- 動作確認用の Office（32 ビットでも 64 ビットでもよい）。Excel を通常のユーザー権限で起動する
+- ビルドは次のどちらかです
+  - .NET SDK 8 以降があるときは `dotnet build`
+  - SDK が無いときは、Windows に入っている `csc.exe`（下の「SDKなしでビルド」）
+- 動作確認用の Office（32 ビットでも 64 ビットでもよい）。Excel を通常のユーザー権限で起動する。コンパイルには Office は要りません
 
-このリポジトリのビルド確認は GitHub Actions の `windows-latest` でも行います。Linux 上ではコンパイルまでしかできません。
+このリポジトリのビルド確認は GitHub Actions の `windows-latest` でも行います。SDK でのビルドと、付属 `csc.exe` だけのビルドを別々に実行します。Linux 上では SDK によるコンパイルまでしかできません。
 
 ## ビルド
 
@@ -30,6 +32,26 @@ dotnet build SupremeVBE.sln -c Release
 ```
 
 成果物は `src\SupremeVBE.AddIn\bin\Release\net48\SupremeVBE.dll` です。
+
+## SDKなしでビルド
+
+.NET SDK も NuGet も無い Windows で、入っている .NET Framework 4.8 の C# コンパイラだけで `SupremeVBE.dll` を作ります。コンパイラは `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe` です（32 ビットの Windows では `Framework` 側）。これは C# 5 までしか受け付けません。32 ビット用と 64 ビット用のどちらの `csc.exe` でも、出力は同じ AnyCPU の DLL です。Office のビット数に合わせてコンパイラを選ぶ必要はありません。
+
+Office の `Microsoft.Vbe.Interop` や `Extensibility` は参照しません。必要な COM の形はソースに書いてあり、参照するのは Framework に入っている `System.dll`、`System.Drawing.dll`、`System.Windows.Forms.dll` だけです。Office が入っていない PC でもコンパイルできます。
+
+コマンドプロンプトで、リポジトリのルートから次を実行します。
+
+```bat
+scripts\Build-WithFrameworkCsc.cmd
+```
+
+成果物は `bin\csc\SupremeVBE.dll` です。登録するときは、このパスを渡します。
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Register-SupremeVBE.ps1 -DllPath .\bin\csc\SupremeVBE.dll
+```
+
+自分でビルドしない場合は、GitHub Actions の `framework-csc` ジョブが同じコマンドで作った DLL を成果物 `SupremeVBE-net48-csc` として残します。その run の Artifacts から `SupremeVBE.dll` を保存し、上の `-DllPath` にそのファイルを指定して登録します。Excel での動作はまだ確認していないので、GitHub Release には載せていません。
 
 ## 登録と解除
 

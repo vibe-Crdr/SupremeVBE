@@ -17,7 +17,7 @@ namespace SupremeVBE.Com
 
         public static object Get(object target, string name)
         {
-            object? value = Invoke(target, name, GetFlags, null);
+            object value = Invoke(target, name, GetFlags, null);
             if (value == null)
             {
                 throw new InvalidOperationException("COM property '" + name + "' returned null.");
@@ -28,7 +28,7 @@ namespace SupremeVBE.Com
 
         public static object Item(object target, object index)
         {
-            object? value = Invoke(target, "Item", GetFlags, new[] { index });
+            object value = Invoke(target, "Item", GetFlags, new[] { index });
             if (value == null)
             {
                 throw new InvalidOperationException("COM Item returned null.");
@@ -42,12 +42,12 @@ namespace SupremeVBE.Com
             Invoke(target, name, SetFlags, new[] { value });
         }
 
-        public static object? Call(object target, string name, params object[] args)
+        public static object Call(object target, string name, params object[] args)
         {
             return Invoke(target, name, CallFlags, args);
         }
 
-        private static object? Invoke(object target, string name, BindingFlags flags, object[]? args)
+        private static object Invoke(object target, string name, BindingFlags flags, object[] args)
         {
             return target.GetType().InvokeMember(
                 name,

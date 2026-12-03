@@ -12,7 +12,7 @@ namespace SupremeVBE.UI
     public sealed class ToolWindowHost : UserControl
     {
         private readonly PlaceholderPanel _panel;
-        private ParentWindowSizer? _sizer;
+        private ParentWindowSizer _sizer;
 
         public ToolWindowHost()
         {

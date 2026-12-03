@@ -13,7 +13,8 @@ Excel 上でのロードは、まだ誰も確認していない。
 - `src/SupremeVBE.AddIn/` — アドイン本体（`net48`、AnyCPU、強名なし）
 - `tests/SupremeVBE.Tests/` — COM 識別子と登録契約のテスト
 - `scripts/Register-SupremeVBE.ps1` — HKCU への登録と解除。`-WhatIf` あり
-- `.github/workflows/build.yml` — `windows-latest` で build、test、登録の dry run
+- `scripts/Build-WithFrameworkCsc.cmd` — SDK なし。付属の C# 5 `csc.exe` で `bin\csc\SupremeVBE.dll` を作る
+- `.github/workflows/build.yml` — `windows-latest` で SDK の build / test / 登録 dry run と、付属 csc の build。csc の DLL は成果物 `SupremeVBE-net48-csc`
 - `docs/ARCHITECTURE.md` — 設計
 - `.cursor/agents/` — architect、vbe-com、test-writer、docs-ja
 - `.cursor/rules/supremevbe.mdc` と `AGENTS.md` — 記憶、モデル、日本語
@@ -22,7 +23,8 @@ Excel 上でのロードは、まだ誰も確認していない。
 
 - `dotnet build SupremeVBE.sln -c Release`。2026-12-03 に Linux（.NET SDK 8.0.428）で警告 0 件。同じ日の Actions（run 47025172165、commit `9f8077f`）でも成功
 - `dotnet test`。この Linux では `net48` のテストホストが完走しなかった。上記の Actions では 3 件成功、失敗 0
-- `powershell.exe -File scripts\Register-SupremeVBE.ps1 -WhatIf`。同じ run で成功。COM クラス 2、アドイン入口 1。`SupremeVBE.Connect` は Addins と Addins64、`ToolWindowHost` は Control キーだけ。途中で配列が結合された失敗は GOTCHAS に残してある
+- `powershell.exe -File scripts\Register-SupremeVBE.ps1 -WhatIf`。run 47025172165 で成功。COM クラス 2、アドイン入口 1。`SupremeVBE.Connect` は Addins と Addins64、`ToolWindowHost` は Control キーだけ。途中で配列が結合された失敗は GOTCHAS に残してある
+- `scripts\Build-WithFrameworkCsc.cmd`。ソースは C# 5 に落とした。この Linux には `csc.exe` が無いので、実行は GitHub Actions の `framework-csc` ジョブに任せる。結果はまだ出ていない
 
 ## 次の一手
 

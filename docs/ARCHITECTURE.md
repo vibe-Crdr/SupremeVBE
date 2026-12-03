@@ -22,6 +22,7 @@ SupremeVBE は **VBE のプロセス内で動く COM アドイン** にします
 - Windows 10 / 11 にランタイムが入っている。利用者に別のランタイムを入れさせなくてよい
 - AnyCPU の DLL 一つで、32 ビットの Excel と 64 ビットの Excel の両方に載る。COM の実体は `mscoree.dll` で、プロセスのビット数に合った CLR が同じ DLL を読む
 - Office の COM アドインとして長年使われている活性化の仕方である
+- ソースは C# 5 に制限する。SDK の無い PC でも、Windows に入っている `csc.exe` だけで同じ DLL を作るためである。Office のプライマリ相互運用アセンブリは参照しない。`IDTExtensibility2` などはソースに定義し、コンパイル時の参照は Framework 同梱の `System.dll`、`System.Drawing.dll`、`System.Windows.Forms.dll` だけにする
 
 メニューとツールウィンドウは、VBE が最初から持っている拡張点です。メニューは Office のコマンドバー、ドッキングウィンドウは `VBIDE.Windows.CreateToolWindow` です。後者は VB6 の資料に出てくる API ですが、Office の VBE でも、アドインのインスタンスと COM から作れる ActiveX コントロールの ProgID を渡すと使えます。
 

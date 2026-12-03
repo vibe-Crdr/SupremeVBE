@@ -9,11 +9,16 @@ namespace SupremeVBE.Diagnostics
     {
         private static readonly object Gate = new object();
 
-        public static string FilePath { get; } = Path.Combine(
+        private static readonly string LogPath = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "SupremeVBE",
             "logs",
             "supremevbe.log");
+
+        public static string FilePath
+        {
+            get { return LogPath; }
+        }
 
         public static void Info(string message)
         {
@@ -25,7 +30,7 @@ namespace SupremeVBE.Diagnostics
             Write("ERROR", message, exception);
         }
 
-        private static void Write(string level, string message, Exception? exception)
+        private static void Write(string level, string message, Exception exception)
         {
             try
             {

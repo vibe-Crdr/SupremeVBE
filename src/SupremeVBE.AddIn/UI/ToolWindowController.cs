@@ -14,14 +14,24 @@ namespace SupremeVBE.UI
 
         private readonly object _vbe;
         private readonly object _addIn;
-        private object? _toolWindow;
-        private object? _toolWindowDocument;
-        private Form? _fallback;
+        private object _toolWindow;
+        private object _toolWindowDocument;
+        private Form _fallback;
 
         public ToolWindowController(object vbe, object addIn)
         {
-            _vbe = vbe ?? throw new ArgumentNullException(nameof(vbe));
-            _addIn = addIn ?? throw new ArgumentNullException(nameof(addIn));
+            if (vbe == null)
+            {
+                throw new ArgumentNullException("vbe");
+            }
+
+            if (addIn == null)
+            {
+                throw new ArgumentNullException("addIn");
+            }
+
+            _vbe = vbe;
+            _addIn = addIn;
         }
 
         public void Show()
@@ -111,14 +121,14 @@ namespace SupremeVBE.UI
         private void ShowDockable()
         {
             object windows = ComLate.Get(_vbe, "Windows");
-            object? document = null;
+            object document = null;
             object[] args =
             {
                 _addIn,
                 AddInIds.ToolWindowProgId,
                 "SupremeVBE",
                 AddInIds.ToolWindowPosition,
-                document!
+                document
             };
             ParameterModifier[] modifiers = { new ParameterModifier(5) };
             modifiers[0][4] = true;
@@ -141,7 +151,8 @@ namespace SupremeVBE.UI
             _toolWindowDocument = args[4];
             ComLate.Set(window, "Visible", true);
             TrySetMinimumSize(window);
-            if (_toolWindowDocument is ToolWindowHost host)
+            ToolWindowHost host = _toolWindowDocument as ToolWindowHost;
+            if (host != null)
             {
                 host.SetStatus("VBE のツールウィンドウとして開きました。枠をドラッグするとドッキングできます。");
                 host.AttachSizer();
@@ -165,7 +176,7 @@ namespace SupremeVBE.UI
                 ShowInTaskbar = false
             };
             form.Controls.Add(panel);
-            form.FormClosed += (sender, args) =>
+            form.FormClosed += delegate
             {
                 if (ReferenceEquals(_fallback, form))
                 {
@@ -207,15 +218,18 @@ namespace SupremeVBE.UI
         private static IntPtr HwndFromCom(object value)
         {
             // VBIDE exposes HWnd as a 32-bit LONG. Keep a 64-bit value when COM returns one.
-            switch (value)
+            // C# 5 has no type-pattern switch, so the COM numeric kinds are tested in order.
+            if (value is int)
             {
-                case int signed:
-                    return new IntPtr(signed);
-                case long wide:
-                    return new IntPtr(wide);
-                default:
-                    return new IntPtr(Convert.ToInt64(value, CultureInfo.InvariantCulture));
+                return new IntPtr((int)value);
             }
+
+            if (value is long)
+            {
+                return new IntPtr((long)value);
+            }
+
+            return new IntPtr(Convert.ToInt64(value, CultureInfo.InvariantCulture));
         }
 
         private static void TrySetMinimumSize(object window)

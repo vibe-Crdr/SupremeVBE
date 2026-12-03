@@ -19,13 +19,28 @@ namespace SupremeVBE.UI
         private readonly Action _showWindow;
         private readonly Action _showAbout;
         private readonly List<Hook> _hooks = new List<Hook>();
-        private object? _popup;
+        private object _popup;
 
         public VbeMenu(object vbe, Action showWindow, Action showAbout)
         {
-            _vbe = vbe ?? throw new ArgumentNullException(nameof(vbe));
-            _showWindow = showWindow ?? throw new ArgumentNullException(nameof(showWindow));
-            _showAbout = showAbout ?? throw new ArgumentNullException(nameof(showAbout));
+            if (vbe == null)
+            {
+                throw new ArgumentNullException("vbe");
+            }
+
+            if (showWindow == null)
+            {
+                throw new ArgumentNullException("showWindow");
+            }
+
+            if (showAbout == null)
+            {
+                throw new ArgumentNullException("showAbout");
+            }
+
+            _vbe = vbe;
+            _showWindow = showWindow;
+            _showAbout = showAbout;
         }
 
         public void Install()
@@ -87,15 +102,18 @@ namespace SupremeVBE.UI
         {
             object button = AddControl(controls, MsoControlButton, caption, tag);
             ComLate.Set(button, "Style", MsoButtonCaption);
-            var sink = new MenuCommandSink(() => Run(caption, action));
-            if (!(button is IConnectionPointContainer container))
+            MenuCommandSink sink = new MenuCommandSink(delegate { Run(caption, action); });
+            IConnectionPointContainer container = button as IConnectionPointContainer;
+            if (container == null)
             {
                 throw new InvalidOperationException("コマンドボタンが接続ポイントを公開していません。");
             }
 
             Guid iid = typeof(ICommandBarButtonEvents).GUID;
-            container.FindConnectionPoint(ref iid, out IConnectionPoint point);
-            point.Advise(sink, out int cookie);
+            IConnectionPoint point;
+            container.FindConnectionPoint(ref iid, out point);
+            int cookie;
+            point.Advise(sink, out cookie);
             _hooks.Add(new Hook(button, point, cookie, sink));
         }
 
@@ -143,7 +161,7 @@ namespace SupremeVBE.UI
 
         private static object AddControl(object controls, int type, string caption, string tag)
         {
-            object? created = ComLate.Call(controls, "Add", type, Type.Missing, Type.Missing, Type.Missing, true);
+            object created = ComLate.Call(controls, "Add", type, Type.Missing, Type.Missing, Type.Missing, true);
             if (created == null)
             {
                 throw new InvalidOperationException("CommandBar.Controls.Add が null を返しました。");
@@ -210,13 +228,13 @@ namespace SupremeVBE.UI
                 Sink = sink;
             }
 
-            public object Button { get; }
+            public object Button { get; private set; }
 
-            public IConnectionPoint Point { get; }
+            public IConnectionPoint Point { get; private set; }
 
-            public int Cookie { get; }
+            public int Cookie { get; private set; }
 
-            public MenuCommandSink Sink { get; }
+            public MenuCommandSink Sink { get; private set; }
         }
     }
 }

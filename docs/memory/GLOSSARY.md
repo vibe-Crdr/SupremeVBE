@@ -19,3 +19,4 @@
 | CCW | COM Callable Wrapper。.NET オブジェクトを COM から呼ぶための側 |
 | HKCU | 現在のユーザーのレジストリ。管理者権限が要らない |
 | CodeBase | GAC に入っていない .NET アセンブリの場所。`file:///` URL |
+| csc.exe | .NET Framework に同梱の C# コンパイラ。`Framework64\v4.0.30319\csc.exe` は C# 5 まで。SDK の `dotnet build` とは別物 |

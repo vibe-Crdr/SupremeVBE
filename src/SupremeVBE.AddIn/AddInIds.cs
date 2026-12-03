@@ -22,7 +22,7 @@ namespace SupremeVBE
         {
             get
             {
-                System.Version? version = typeof(AddInIds).Assembly.GetName().Version;
+                System.Version version = typeof(AddInIds).Assembly.GetName().Version;
                 return version == null ? "0.0.0.0" : version.ToString();
             }
         }

@@ -22,6 +22,10 @@
 - Excel を管理者として実行すると、HKCU の登録が見えないことがある
 - アドインの登録キーは Excel 専用ではない。Word や Access の VBE でもロードされる
 - 日本語を含む `.ps1` は UTF-8 BOM にする。無いと Windows PowerShell 5.1 が ANSI とみなす
+- アドイン本体は C# 5。Framework 付属の `csc.exe` はそれより新しい構文を拒否する。SDK のプロジェクトは `<LangVersion>5</LangVersion>` にしてある
+- `AssemblyVersion` は `SupremeVBE.AddIn.csproj` と `scripts/FrameworkAssemblyInfo.cs` の両方にある。csc ビルドは後者を使い、CI が csproj の値と一致するか見る
+- `scripts/Build-WithFrameworkCsc.cmd` は `src/SupremeVBE.AddIn` 以下の `*.cs` をすべて渡す。ソースの文字コードは UTF-8 で、csc には `/codepage:65001` を付ける。付けないと、日本語以外の ANSI コードページで文字列が壊れる
+- csc の出力は `bin\csc\SupremeVBE.dll`。SDK の `bin\Release\net48` とは別ファイルなので、登録時は `-DllPath` で渡す
 
 ## Windows でまだ確認していないこと
 

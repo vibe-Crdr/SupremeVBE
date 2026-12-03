@@ -2,6 +2,14 @@
 
 新しい決定は日付の新しいものを上に足す。捨てた案も理由を残す。
 
+## 2026-12-03 アドインのソースは C# 5、ビルドは付属の csc でもできる
+
+会社の PC には .NET SDK が無く、あるのは .NET Framework 4.8 と `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe` だけである。この csc は C# 5 までしかコンパイルしない。文字列補間、`nameof`、`?.`、式本体のメンバー、get だけの自動プロパティ、呼び出し側での `out` 変数宣言、型パターンの `switch`、`#nullable` はアドイン本体に置かない。テストプロジェクトは SDK のままなので、この制限の外である。
+
+参照は NuGet も Office の PIA も使わない。`Microsoft.Vbe.Interop` や `Extensibility` は Office のインストール先にあり、GitHub の `windows-latest` にも会社 PC の「Office が無い状態でのコンパイル」にも置けない。`IDTExtensibility2` とコマンドバーの接続ポイントはソースに定義してある。csc が参照するのは `csc.exe` と同じディレクトリの `System.dll`、`System.Drawing.dll`、`System.Windows.Forms.dll` だけである。
+
+ビルド済み DLL は CI の成果物 `SupremeVBE-net48-csc` として残す。GitHub Release には載せない。この DLL はまだ Excel で確認しておらず、未マージのブランチからリポジトリの公開バージョンを切ると、動く成果物と誤解される。
+
 ## 2026-12-03 記憶は git 上の Markdown にする
 
 クラウドのエージェントは毎回新しい VM で始まる。VM の中だけに残るメモは次に届かない。`docs/memory/` をコミットする方式なら、差分レビューもでき、日本語のまま読める。

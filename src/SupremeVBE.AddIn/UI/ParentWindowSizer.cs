@@ -22,7 +22,8 @@ namespace SupremeVBE.UI
 
         public void Sync()
         {
-            if (!NativeMethods.GetClientRect(Handle, out NativeMethods.Rect rect))
+            NativeMethods.Rect rect;
+            if (!NativeMethods.GetClientRect(Handle, out rect))
             {
                 return;
             }
